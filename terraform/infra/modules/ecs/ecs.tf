@@ -45,8 +45,8 @@ resource "aws_ecs_task_definition" "service" {
   family                   = "ecs-service"
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
-  cpu                      = 512
-  memory                   = 1024
+  cpu                      = var.cpu
+  memory                   = var.memory
   execution_role_arn       = aws_iam_role.role.arn
 
   container_definitions = jsonencode([

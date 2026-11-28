@@ -33,3 +33,12 @@ variable "repository_url" {
 variable "image_tag" {
   type = string
 }
+
+
+variable "cpu" {
+  default = "512"
+}
+
+variable "memory" {
+  default = "1024"
+}

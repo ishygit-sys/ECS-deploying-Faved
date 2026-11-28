@@ -10,11 +10,9 @@ on:
       - 'Dockerfile'
       - '.dockerignore'
 
-
 permissions:      # permission needed for OIDC
   id-token: write
   contents: read
-
 
 jobs:
   build-and-deploy: 
@@ -24,13 +22,11 @@ jobs:
       - name: repo content
         uses: actions/checkout@v4   # downloads repo content onto runner
 
-
       - name: configure aws-credential with OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::506199645995:role/github-actions-deploy
           aws-region: eu-west-2 
-
 
       - name: AWS log in
         id: login-ecr
@@ -38,7 +34,6 @@ jobs:
 
       - name: List repository contents
         run: ls -la
-
 
       - name: build,tag push image to amazon ECR
         env: 

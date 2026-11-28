@@ -7,6 +7,4 @@ resource "aws_ecr_repository" "ecr_repo" {
   image_scanning_configuration { # scans the image
     scan_on_push = true
   }
-
-
 }

@@ -63,10 +63,7 @@ resource "aws_lb_listener" "https" {
   default_action {
     type             = "forward" # forwards traffic to the target group
     target_group_arn = aws_lb_target_group.target-g.arn
-
-
   }
-
 }
 
 

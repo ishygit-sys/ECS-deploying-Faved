@@ -8,11 +8,9 @@ on:
     branches:
       - main
 
-
 permissions:            # needed for OIDC
   id-token: write
   contents: read
-
 
 jobs:
   terraform-deploy:
@@ -25,20 +23,17 @@ jobs:
       run:
         working-directory: ./terraform/infra
 
-
     steps:
       - name: checkout code
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
-
       - name: configure AWS credential via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::506199645995:role/github-actions-deploy
           aws-region: eu-west-2 
-
 
       - name: setting up terraform
         uses: hashicorp/setup-terraform@v3
@@ -47,7 +42,6 @@ jobs:
 
       - name: terraform init
         run: terraform init
-
 
       - name: terraform plan
         env:
@@ -58,8 +52,6 @@ jobs:
         env:
           TF_VAR_image_tag: ${{ github.event.workflow_run.head_sha }}
         run: terraform apply -auto-approve -input=false tfplan
-
-
 
       - name: post deploy healthcheck       
         run: |

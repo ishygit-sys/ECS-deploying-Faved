@@ -184,3 +184,34 @@ resource "aws_iam_role_policy_attachment" "power_user" {
 }
 
 
+data "aws_iam_policy_document" "iam_create_permissions" {
+  statement {
+    effect = "Allow"
+    actions = [
+      "iam:CreateRole",
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy",
+      "iam:DeleteRole",
+      "iam:PassRole",
+      "iam:GetRole",
+      "iam:ListAttachedRolePolicies",
+      "iam:ListRolePolicies",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_policy" "iam_create_permissions" {
+  name   = "github-actions-iam-create"
+  policy = data.aws_iam_policy_document.iam_create_permissions.json
+}
+
+resource "aws_iam_role_policy_attachment" "iam_create_permissions" {
+  role       = aws_iam_role.github_deploy.name
+  policy_arn = aws_iam_policy.iam_create_permissions.arn
+}
+
+
+module "ecr" {
+  source = "./modules/ecr"
+}

@@ -3,25 +3,34 @@ resource "aws_vpc" "main" {
   cidr_block = "10.0.0.0/16"
 }
 
-# Creating first subnet
-resource "aws_subnet" "main" {
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = "10.0.1.0/24"
-  availability_zone = var.az_a
+# Creating private subnet
+resource "aws_subnet" "private" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.1.0/24"
+  availability_zone       = var.az_a
+  map_public_ip_on_launch = false
 
   tags = {
     Name = var.az_a
   }
 }
 
-# Creating second subnet
-resource "aws_subnet" "second" {
+# Creating public subnet
+resource "aws_subnet" "public" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.0.2.0/24"
   availability_zone = var.az_b
 
   tags = {
     Name = var.az_b
+  }
+}
+
+resource "aws_nat_gateway" "nat_gateway" {
+  subnet_id = aws_subnet.private.id
+
+  tags = {
+    Name = "gw NAT"
   }
 }
 
@@ -44,15 +53,29 @@ resource "aws_route_table" "route_table" {
   }
 }
 
+
+resource "aws_route_table" "private_nat" {
+  vpc_id = aws_vpc.main.id
+
+
+  route {
+    cidr_block     = "10.0.1.0/24"
+    nat_gateway_id = aws_nat_gateway.nat_gateway.id
+  }
+  tags = {
+    Name = "NAT-gateway"
+  }
+
+}
 # linking both subnets to the route table
 resource "aws_route_table_association" "eu-west-2a" {
   route_table_id = aws_route_table.route_table.id
-  subnet_id      = aws_subnet.main.id
+  subnet_id      = aws_subnet.public.id
 }
 
 resource "aws_route_table_association" "eu-west-2b" {
   route_table_id = aws_route_table.route_table.id
-  subnet_id      = aws_subnet.second.id
+  subnet_id      = aws_subnet.private.id
 }
 
 

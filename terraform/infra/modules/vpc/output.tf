@@ -4,7 +4,10 @@ output "vpc_id" {
 
 }
 # To allow other modules to reference the subnets
-output "subnet_ids" {
-  value = [aws_subnet.main.id, aws_subnet.second.id]
+output "private_subnet_id" {
+  value = aws_subnet.private.id
+}
 
+output "public_subnet_id" {
+  value = aws_subnet.public.id
 }

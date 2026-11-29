@@ -4,7 +4,7 @@ resource "aws_lb" "main" {
   internal           = false
   load_balancer_type = "application"
   security_groups    = [var.alb-security_id]
-  subnets            = var.subnet_ids
+  subnets            = [var.public_subnet_id]
 
 
   enable_deletion_protection = false

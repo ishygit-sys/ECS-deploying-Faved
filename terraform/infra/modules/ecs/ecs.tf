@@ -96,7 +96,7 @@ resource "aws_ecs_service" "service" {
   }
   network_configuration {
     security_groups  = [var.task-security_id]
-    subnets          = var.subnet_ids
-    assign_public_ip = true
+    subnets          = [var.private_subnet_id]
+    assign_public_ip = false
   }
 }

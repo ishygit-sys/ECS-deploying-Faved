@@ -14,7 +14,7 @@
     ]
   },
   "require": {
-    "guzzlehttp/guzzle": "^7.0",
+    "guzzlehttp/guzzle": "^7.15.2",
     "respect/validation": "^2.4",
     "ext-fileinfo": "*",
     "ext-curl": "*"

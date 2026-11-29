@@ -10,3 +10,13 @@ resource "cloudflare_record" "app_cname" {
   ttl     = 60
   proxied = false # Keeps it "DNS Only" 
 }
+
+
+terraform {
+  required_providers {
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 4.0"
+    }
+  }
+}

@@ -36,10 +36,5 @@ module "ecs" {
 
 }
 
-module "ecr" {
-  source = "./modules/ecr"
-
-}
-
 
 

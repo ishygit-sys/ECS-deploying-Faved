@@ -171,13 +171,6 @@ resource "aws_iam_role_policy_attachment" "destroy_permissions" {
 }
 
 
-module "ecr" {
-  source = "./modules/ecr"
-
-
-}
-
-
 resource "aws_iam_role_policy_attachment" "power_user" {
   role       = aws_iam_role.github_deploy.name
   policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"

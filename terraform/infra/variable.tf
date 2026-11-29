@@ -1,5 +1,6 @@
 variable "image_tag" {
-  type = string
+  type    = string
+  default = "d7d5dfdb8cf46b41fb7cbbb3570ffa2dbd3546d2"
 
   validation {
     condition     = length(var.image_tag) > 0 # makes sure the image_variable is atleast 1 character

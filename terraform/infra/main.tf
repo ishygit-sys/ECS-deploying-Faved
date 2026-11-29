@@ -23,12 +23,19 @@ module "acm" {
   alb_dns_name = module.alb.alb_dns_name
 }
 
+
+
+data "aws_ecr_repository" "ecr_repo" {
+  name = "ecs-project"
+}
+
+
 module "ecs" {
   source            = "./modules/ecs"
   target_group_arn  = module.alb.target_group_arn
   alb_id            = module.alb.alb_id
   task-security_id  = module.security_groups.task-security_id
-  repository_url    = module.ecr.repository_url
+  repository_url    = data.aws_ecr_repository.ecr_repo.repository_url
   depends_on        = [module.alb]
   image_tag         = var.image_tag
   private_subnet_id = module.vpc.private_subnet_id

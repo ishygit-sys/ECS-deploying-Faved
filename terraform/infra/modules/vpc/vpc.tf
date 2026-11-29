@@ -3,7 +3,7 @@ resource "aws_vpc" "main" {
   cidr_block = "10.0.0.0/16"
 }
 
-# Creating private subnet
+# Private subnet (for ECS tasks)
 resource "aws_subnet" "private" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "10.0.1.0/24"
@@ -15,7 +15,7 @@ resource "aws_subnet" "private" {
   }
 }
 
-# Creating public subnet
+# Public subnet 1 (for ALB and NAT Gateway)
 resource "aws_subnet" "public" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.0.2.0/24"
@@ -26,10 +26,10 @@ resource "aws_subnet" "public" {
   }
 }
 
-# Creating public subnet
+# Public subnet 2 (for ALB, in a different AZ)
 resource "aws_subnet" "public-2" {
   vpc_id            = aws_vpc.main.id
-  cidr_block        = "10.0.2.0/24"
+  cidr_block        = "10.0.3.0/24"
   availability_zone = var.az_b
 
   tags = {
@@ -93,14 +93,15 @@ resource "aws_route_table_association" "eu-west-2a" {
 }
 
 resource "aws_route_table_association" "eu-west-2b" {
-  route_table_id = aws_route_table.route_table.id
+  route_table_id = aws_route_table.private_nat.id
   subnet_id      = aws_subnet.private.id
+
 }
 
 
 resource "aws_route_table_association" "subnet_public_2" {
   route_table_id = aws_route_table.route_table.id
-  subnet_id      = aws_subnet.
+  subnet_id      = aws_subnet.public-2.id
 }
 
 

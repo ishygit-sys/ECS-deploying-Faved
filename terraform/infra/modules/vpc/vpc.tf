@@ -26,8 +26,27 @@ resource "aws_subnet" "public" {
   }
 }
 
+# Creating public subnet
+resource "aws_subnet" "public-2" {
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = "10.0.2.0/24"
+  availability_zone = var.az_b
+
+  tags = {
+    Name = var.az_b
+  }
+}
+
+
+
+resource "aws_eip" "nat_ip" {
+  domain = "vpc"
+}
+
+
 resource "aws_nat_gateway" "nat_gateway" {
-  subnet_id = aws_subnet.private.id
+  subnet_id     = aws_subnet.public.id
+  allocation_id = aws_eip.nat_ip.id
 
   tags = {
     Name = "gw NAT"
@@ -39,7 +58,7 @@ resource "aws_internet_gateway" "gw" {
   vpc_id = aws_vpc.main.id
 
   tags = {
-    Name = "main"
+    Name = "main-IGW"
   }
 }
 
@@ -59,7 +78,7 @@ resource "aws_route_table" "private_nat" {
 
 
   route {
-    cidr_block     = "10.0.1.0/24"
+    cidr_block     = "0.0.0.0/0"
     nat_gateway_id = aws_nat_gateway.nat_gateway.id
   }
   tags = {
@@ -76,6 +95,12 @@ resource "aws_route_table_association" "eu-west-2a" {
 resource "aws_route_table_association" "eu-west-2b" {
   route_table_id = aws_route_table.route_table.id
   subnet_id      = aws_subnet.private.id
+}
+
+
+resource "aws_route_table_association" "subnet_public_2" {
+  route_table_id = aws_route_table.route_table.id
+  subnet_id      = aws_subnet.
 }
 
 

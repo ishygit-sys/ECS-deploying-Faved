@@ -13,11 +13,12 @@ resource "aws_lb" "main" {
 
 # Creating target group defines where to send ALB traffic to
 resource "aws_lb_target_group" "target-g" {
-  name        = "target-g"
-  port        = 8080
-  protocol    = "HTTP"
-  vpc_id      = var.vpc_id
-  target_type = "ip"
+  name                 = "target-g"
+  port                 = 8080
+  protocol             = "HTTP"
+  vpc_id               = var.vpc_id
+  target_type          = "ip"
+  deregistration_delay = 30
 
   health_check {
     enabled             = true

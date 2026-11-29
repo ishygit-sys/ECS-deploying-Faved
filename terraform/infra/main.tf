@@ -43,5 +43,10 @@ module "ecs" {
 
 }
 
+module "dns" {
+  source          = "./modules/dns"
+  aws_lb_dns_name = module.alb.alb_dns_name
+
+}
 
 

@@ -5,10 +5,10 @@ data "cloudflare_zone" "domain" {
 resource "cloudflare_record" "app_cname" {
   zone_id = data.cloudflare_zone.domain.id
   name    = "tm"
-  content = var.aws_lb_dns_name # Match your ALB resource name
+  content = var.aws_lb_dns_name
   type    = "CNAME"
   ttl     = 60
-  proxied = false # Keeps it "DNS Only" 
+  proxied = false # Keeps it DNS only
 }
 
 

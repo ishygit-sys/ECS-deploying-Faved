@@ -12,6 +12,9 @@ permissions:
   id-token: write
   contents: read
 
+env:
+  TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
 jobs:
   terraform-destroy:
     name: Terraform Destroy

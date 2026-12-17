@@ -19,8 +19,8 @@ module "alb" {
 }
 
 module "acm" {
-  source       = "./modules/acm"
-  alb_dns_name = module.alb.alb_dns_name
+  source             = "./modules/acm"
+  cloudflare_zone_id = module.dns.zone_id
 }
 
 

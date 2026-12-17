@@ -39,6 +39,7 @@ resource "aws_ecs_cluster" "cluster" {
     name  = "containerInsights"
     value = "enabled"
   }
+
 }
 
 # creating IAM role
@@ -134,6 +135,10 @@ resource "aws_ecs_service" "service" {
   desired_count         = 1
   wait_for_steady_state = true
 
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
 
   load_balancer {
 
@@ -147,3 +152,4 @@ resource "aws_ecs_service" "service" {
     assign_public_ip = false
   }
 }
+

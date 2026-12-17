@@ -24,7 +24,8 @@ resource "aws_security_group" "ecs_task" {
 # Inbound rules for the ALB security group 
 resource "aws_vpc_security_group_ingress_rule" "ingress_alb" {
   security_group_id = aws_security_group.alb.id
-  cidr_ipv4         = "0.0.0.0/0" # Allowing all traffic from the internet on port 443
+  cidr_ipv4         = "0.0.0.0/0"
+  description       = "Allowing all traffic from the internet on port 443"
   from_port         = 443
   ip_protocol       = "tcp"
   to_port           = 443
@@ -33,7 +34,8 @@ resource "aws_vpc_security_group_ingress_rule" "ingress_alb" {
 # Inbound rules for the ALB security group 
 resource "aws_vpc_security_group_ingress_rule" "allow_port_80" {
   security_group_id = aws_security_group.alb.id
-  cidr_ipv4         = "0.0.0.0/0" # Allowing all traffic from the internet on port 80
+  cidr_ipv4         = "0.0.0.0/0"
+  description       = "Allowing all traffic from the internet on port 80"
   from_port         = 80
   ip_protocol       = "tcp"
   to_port           = 80
@@ -42,7 +44,8 @@ resource "aws_vpc_security_group_ingress_rule" "allow_port_80" {
 # Outbound rules for the ALB security group  
 resource "aws_vpc_security_group_egress_rule" "send_service" {
   security_group_id            = aws_security_group.alb.id
-  referenced_security_group_id = aws_security_group.ecs_task.id # sending the traffic to the ECS security group
+  referenced_security_group_id = aws_security_group.ecs_task.id
+  description                  = "sending the traffic to the ECS security group"
   from_port                    = 8080
   ip_protocol                  = "tcp"
   to_port                      = 8080
@@ -52,7 +55,8 @@ resource "aws_vpc_security_group_egress_rule" "send_service" {
 # Inbound rules for the Ecs security group 
 resource "aws_vpc_security_group_ingress_rule" "ingress_task" {
   security_group_id            = aws_security_group.ecs_task.id
-  referenced_security_group_id = aws_security_group.alb.id # Receiving traffic from ALB security group
+  referenced_security_group_id = aws_security_group.alb.id
+  description                  = "Receiving traffic from ALB security group"
   from_port                    = 8080
   ip_protocol                  = "tcp"
   to_port                      = 8080
@@ -62,7 +66,8 @@ resource "aws_vpc_security_group_ingress_rule" "ingress_task" {
 resource "aws_vpc_security_group_egress_rule" "to_internet" {
   security_group_id = aws_security_group.ecs_task.id
   cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1" # allows all outbound internet traffic from ECS 
+  ip_protocol       = "-1"
+  description       = "allows all outbound internet traffic from ECS"
 }
 
 
@@ -78,6 +83,7 @@ resource "aws_vpc_security_group_ingress_rule" "efs_from_ecs" {
   from_port                    = 2049
   to_port                      = 2049
   ip_protocol                  = "tcp"
+  description                  = "sending data to efs from ecs on port 2049"
 }
 
 

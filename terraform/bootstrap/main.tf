@@ -1,3 +1,41 @@
+resource "aws_iam_openid_connect_provider" "github" {
+  url             = "https://githubusercontent.com"
+  client_id_list  = ["https://amazonaws.com"]
+  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
+}
+
+# Decides who gets to use this role (your GitHub repo)
+data "aws_iam_policy_document" "github_trust" {
+  statement {
+    effect = "Allow"
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
+    }
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    condition {
+      test     = "StringEquals"
+      variable = "https://githubusercontent.com:aud"
+      values   = ["https://amazonaws.com"]
+    }
+    condition {
+      test     = "StringLike"
+      variable = "https://githubusercontent.com:sub"
+      values = [
+        "repo:ishygit-sys/ECS-deploying-Faved:*",
+        "repo:ishygit-sys@336461664/ECS-deploying-Faved@1442917443:*"
+      ]
+    }
+  }
+}
+
+# Gives GitHub Actions workflows the IAM role
+resource "aws_iam_role" "github_deploy" {
+  name               = "github-actions-deploy"
+  assume_role_policy = data.aws_iam_policy_document.github_trust.json
+}
+
+
 # Scoped least-privilege policy for GitHub Actions CI/CD (Build, Deploy, and Destroy)
 data "aws_iam_policy_document" "github_deploy_policy" {
   # 1. Terraform Remote State (S3 bucket + state/lock files)

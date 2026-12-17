@@ -1,69 +1,15 @@
-# Registers Github action as a trusted identity provider in AWS account
-resource "aws_iam_openid_connect_provider" "github" {
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
-}
-
-# decides who gets to use this role ( branch/environment)
-data "aws_iam_policy_document" "github_trust" {
+# Scoped least-privilege policy for GitHub Actions CI/CD (Build, Deploy, and Destroy)
+data "aws_iam_policy_document" "github_deploy_policy" {
+  # 1. Terraform Remote State (S3 bucket + state/lock files)
   statement {
-    effect = "Allow"
-    principals {
-      type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
-    }
-    actions = ["sts:AssumeRoleWithWebIdentity"]
-    condition {
-      test     = "StringEquals"
-      variable = "token.actions.githubusercontent.com:aud"
-      values   = ["sts.amazonaws.com"]
-    }
-    condition {
-      test     = "StringLike"
-      variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        "repo:ishygit-sys/ECS-deploying-Faved:*",
-        "repo:ishygit-sys@336461664/ECS-deploying-Faved@1442917443:*"
-      ]
-    }
-  }
-}
-
-# gives workflow the role
-resource "aws_iam_role" "github_deploy" {
-  name               = "github-actions-deploy"
-  assume_role_policy = data.aws_iam_policy_document.github_trust.json
-}
-
-# permissions that the workflow can have when running
-resource "aws_iam_role_policy_attachment" "github_deploy_ecs" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonECS_FullAccess"
-}
-
-resource "aws_iam_role_policy_attachment" "github_deploy_ecr" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
-}
-
-
-
-
-# give permission to read the Terraform state file in the S3 bucket
-
-data "aws_iam_policy_document" "terraform_state" {
-  statement {
-    effect = "Allow"
-    actions = [
-      "s3:ListBucket",
-    ]
-    resources = [
-      "arn:aws:s3:::ecs-project-asdgasd",
-    ]
+    sid       = "TerraformStateBucket"
+    effect    = "Allow"
+    actions   = ["s3:ListBucket"]
+    resources = ["arn:aws:s3:::ecs-project-asdgasd"]
   }
 
   statement {
+    sid    = "TerraformStateObjects"
     effect = "Allow"
     actions = [
       "s3:GetObject",
@@ -75,135 +21,160 @@ data "aws_iam_policy_document" "terraform_state" {
       "arn:aws:s3:::ecs-project-asdgasd/ecs-clickops/terraform.tfstate.tflock",
     ]
   }
-}
 
-resource "aws_iam_policy" "terraform_state" {
-  name   = "terraform-state-access"
-  policy = data.aws_iam_policy_document.terraform_state.json
-}
-
-resource "aws_iam_role_policy_attachment" "terraform_state" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = aws_iam_policy.terraform_state.arn
-}
-
-
-
-# Read access for IAM (needed for OIDC provider and policy refresh)
-resource "aws_iam_role_policy_attachment" "github_iam_read" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = "arn:aws:iam::aws:policy/IAMReadOnlyAccess"
-}
-
-# Read access for ACM
-resource "aws_iam_role_policy_attachment" "github_acm_read" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = "arn:aws:iam::aws:policy/AWSCertificateManagerReadOnly"
-}
-
-# Read access for ELB (ALB/Target Group describe operations)
-resource "aws_iam_role_policy_attachment" "github_elb_read" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = "arn:aws:iam::aws:policy/ElasticLoadBalancingReadOnly"
-}
-
-
-data "aws_iam_policy_document" "logs_tags" {
+  # 2. Amazon ECR (Push Docker images & read repo metadata)
   statement {
+    sid       = "ECRAuth"
     effect    = "Allow"
-    actions   = ["logs:ListTagsForResource"]
-    resources = ["*"] # or scope to your log group ARN
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
   }
-}
 
-resource "aws_iam_policy" "logs_tags" {
-  name   = "logs-list-tags"
-  policy = data.aws_iam_policy_document.logs_tags.json
-}
-
-resource "aws_iam_role_policy_attachment" "logs_tags" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = aws_iam_policy.logs_tags.arn
-}
-
-
-data "aws_iam_policy_document" "destroy_permissions" {
   statement {
+    sid    = "ECRRepositoryActions"
     effect = "Allow"
     actions = [
-      # IAM permissions to detach policies from the ECS task role
-      "iam:DetachRolePolicy",
-      "iam:DeleteRolePolicy",
-      "iam:DeleteRole",
-      "iam:ListAttachedRolePolicies",
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:BatchGetImage",
+      "ecr:InitiateLayerUpload",
+      "ecr:UploadLayerPart",
+      "ecr:CompleteLayerUpload",
+      "ecr:PutImage",
+      "ecr:DescribeRepositories",
+      "ecr:ListTagsForResource",
+    ]
+    resources = ["arn:aws:ecr:eu-west-2:*:repository/ecs-project"]
+  }
 
-      # EC2 permissions to delete security group rules and route tables
-      "ec2:RevokeSecurityGroupIngress",
-      "ec2:RevokeSecurityGroupEgress",
-      "ec2:DeleteSecurityGroup",
-      "ec2:DeleteRouteTable",
-      "ec2:DeleteRoute",
-      "ec2:DisassociateRouteTable",
-
-      # CloudWatch Logs permission to delete log groups
-      "logs:DeleteLogGroup",
-
-
-      # ACM certificate deletion
-      "acm:DeleteCertificate",
-
-      # Internet Gateway deletion
-      "ec2:DeleteInternetGateway",
-      "ec2:DetachInternetGateway",
+  # 3. VPC, Subnets, NAT Gateway, Internet Gateway, Route Tables & Security Groups
+  statement {
+    sid    = "NetworkingAndVPC"
+    effect = "Allow"
+    actions = [
+      "ec2:CreateVpc", "ec2:DeleteVpc", "ec2:DescribeVpcs", "ec2:ModifyVpcAttribute", "ec2:DescribeVpcAttribute",
+      "ec2:CreateSubnet", "ec2:DeleteSubnet", "ec2:DescribeSubnets", "ec2:ModifySubnetAttribute",
+      "ec2:CreateInternetGateway", "ec2:DeleteInternetGateway", "ec2:DescribeInternetGateways",
+      "ec2:AttachInternetGateway", "ec2:DetachInternetGateway",
+      "ec2:AllocateAddress", "ec2:ReleaseAddress", "ec2:DescribeAddresses", "ec2:DescribeAddressesAttribute",
+      "ec2:CreateNatGateway", "ec2:DeleteNatGateway", "ec2:DescribeNatGateways",
+      "ec2:CreateRouteTable", "ec2:DeleteRouteTable", "ec2:DescribeRouteTables",
+      "ec2:CreateRoute", "ec2:DeleteRoute",
+      "ec2:AssociateRouteTable", "ec2:DisassociateRouteTable",
+      "ec2:CreateSecurityGroup", "ec2:DeleteSecurityGroup", "ec2:DescribeSecurityGroups", "ec2:DescribeSecurityGroupRules",
+      "ec2:AuthorizeSecurityGroupIngress", "ec2:RevokeSecurityGroupIngress",
+      "ec2:AuthorizeSecurityGroupEgress", "ec2:RevokeSecurityGroupEgress",
+      "ec2:DescribeNetworkInterfaces", "ec2:DescribeAvailabilityZones", "ec2:DescribeAccountAttributes",
+      "ec2:CreateTags", "ec2:DeleteTags", "ec2:DescribeTags",
     ]
     resources = ["*"]
   }
-}
 
-resource "aws_iam_policy" "destroy_permissions" {
-  name   = "github-actions-destroy-permissions"
-  policy = data.aws_iam_policy_document.destroy_permissions.json
-}
-
-resource "aws_iam_role_policy_attachment" "destroy_permissions" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = aws_iam_policy.destroy_permissions.arn
-}
-
-
-resource "aws_iam_role_policy_attachment" "power_user" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
-}
-
-
-data "aws_iam_policy_document" "iam_create_permissions" {
+  # 4. Application Load Balancer & Target Groups
   statement {
+    sid    = "ALBAndTargetGroups"
+    effect = "Allow"
+    actions = [
+      "elasticloadbalancing:CreateLoadBalancer", "elasticloadbalancing:DeleteLoadBalancer",
+      "elasticloadbalancing:DescribeLoadBalancers", "elasticloadbalancing:DescribeLoadBalancerAttributes",
+      "elasticloadbalancing:ModifyLoadBalancerAttributes",
+      "elasticloadbalancing:CreateTargetGroup", "elasticloadbalancing:DeleteTargetGroup",
+      "elasticloadbalancing:DescribeTargetGroups", "elasticloadbalancing:DescribeTargetGroupAttributes",
+      "elasticloadbalancing:ModifyTargetGroupAttributes", "elasticloadbalancing:DescribeTargetHealth",
+      "elasticloadbalancing:CreateListener", "elasticloadbalancing:DeleteListener",
+      "elasticloadbalancing:DescribeListeners", "elasticloadbalancing:DescribeListenerAttributes",
+      "elasticloadbalancing:AddTags", "elasticloadbalancing:RemoveTags", "elasticloadbalancing:DescribeTags",
+    ]
+    resources = ["*"]
+  }
+
+  # 5. ACM Certificates
+  statement {
+    sid    = "ACMCertificates"
+    effect = "Allow"
+    actions = [
+      "acm:RequestCertificate",
+      "acm:DeleteCertificate",
+      "acm:DescribeCertificate",
+      "acm:ListCertificates",
+      "acm:ListTagsForCertificate",
+      "acm:AddTagsToCertificate",
+      "acm:RemoveTagsFromCertificate",
+    ]
+    resources = ["*"]
+  }
+
+  # 6. ECS Cluster, Services & Task Definitions
+  statement {
+    sid    = "ECSManagement"
+    effect = "Allow"
+    actions = [
+      "ecs:CreateCluster", "ecs:DeleteCluster", "ecs:DescribeClusters", "ecs:PutClusterCapacityProviders",
+      "ecs:RegisterTaskDefinition", "ecs:DeregisterTaskDefinition", "ecs:DescribeTaskDefinition",
+      "ecs:CreateService", "ecs:DeleteService", "ecs:UpdateService", "ecs:DescribeServices",
+      "ecs:ListTasks", "ecs:DescribeTasks",
+      "ecs:TagResource", "ecs:UntagResource", "ecs:ListTagsForResource",
+    ]
+    resources = ["*"]
+  }
+
+  # 7. EFS Persistent Storage
+  statement {
+    sid    = "EFSStorage"
+    effect = "Allow"
+    actions = [
+      "efs:CreateFileSystem", "efs:DeleteFileSystem", "efs:DescribeFileSystems",
+      "efs:CreateMountTarget", "efs:DeleteMountTarget", "efs:DescribeMountTargets",
+      "efs:CreateAccessPoint", "efs:DeleteAccessPoint", "efs:DescribeAccessPoints",
+      "efs:TagResource", "efs:UntagResource", "efs:DescribeTags",
+    ]
+    resources = ["*"]
+  }
+
+  # 8. CloudWatch Logs
+  statement {
+    sid    = "CloudWatchLogs"
+    effect = "Allow"
+    actions = [
+      "logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:DescribeLogGroups",
+      "logs:PutRetentionPolicy", "logs:DeleteRetentionPolicy",
+      "logs:ListTagsForResource", "logs:ListTagsLogGroup", "logs:TagResource", "logs:UntagResource",
+    ]
+    resources = ["*"]
+  }
+
+  # 9. Scoped IAM (Strictly limited to the ECS execution role)
+  statement {
+    sid    = "ScopedECSTaskRoleIAM"
     effect = "Allow"
     actions = [
       "iam:CreateRole",
+      "iam:DeleteRole",
+      "iam:GetRole",
+      "iam:PassRole",
       "iam:AttachRolePolicy",
       "iam:DetachRolePolicy",
-      "iam:DeleteRole",
-      "iam:PassRole",
-      "iam:GetRole",
       "iam:ListAttachedRolePolicies",
       "iam:ListRolePolicies",
+      "iam:GetOpenIDConnectProvider", # Needed if Terraform refreshes bootstrap state
     ]
-    resources = ["*"]
+    resources = [
+      "arn:aws:iam::*:role/ecs_role",
+      "arn:aws:iam::*:oidc-provider/https://githubusercontent.com",
+    ]
   }
 }
 
-resource "aws_iam_policy" "iam_create_permissions" {
-  name   = "github-actions-iam-create"
-  policy = data.aws_iam_policy_document.iam_create_permissions.json
+resource "aws_iam_policy" "github_deploy_policy" {
+  name        = "github-actions-least-privilege"
+  description = "Least-privilege permissions for Faved ECS CI/CD pipeline"
+  policy      = data.aws_iam_policy_document.github_deploy_policy.json
 }
 
-resource "aws_iam_role_policy_attachment" "iam_create_permissions" {
+resource "aws_iam_role_policy_attachment" "github_deploy_attach" {
   role       = aws_iam_role.github_deploy.name
-  policy_arn = aws_iam_policy.iam_create_permissions.arn
+  policy_arn = aws_iam_policy.github_deploy_policy.arn
 }
-
 
 module "ecr" {
   source = "./modules/ecr"

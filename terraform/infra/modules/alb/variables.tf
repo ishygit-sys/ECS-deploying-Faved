@@ -7,7 +7,7 @@ variable "private_subnet_id" {
   type = string
 }
 
-variable "public_subnet_id" {
+variable "public_subnet_ids" {
   type = string
 }
 

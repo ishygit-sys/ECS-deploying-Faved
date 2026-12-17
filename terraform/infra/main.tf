@@ -20,7 +20,8 @@ module "alb" {
 
 module "acm" {
   source             = "./modules/acm"
-  cloudflare_zone_id = module.dns.zone_id
+  domain             = "${var.subdomain}.${var.domain_name}"
+  cloudflare_zone_id = var.cloudflare_zone_id
 }
 
 
@@ -45,9 +46,10 @@ module "ecs" {
 }
 
 module "dns" {
-  source          = "./modules/dns"
-  aws_lb_dns_name = module.alb.alb_dns_name
-
+  source             = "./modules/dns"
+  aws_lb_dns_name    = module.alb.alb_dns_name
+  cloudflare_zone_id = var.cloudflare_zone_id
+  subdomain          = var.subdomain
 }
 
 

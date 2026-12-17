@@ -12,5 +12,22 @@ variable "image_tag" {
 variable "cloudflare_api_token" {
   type      = string
   sensitive = true
+}
 
+variable "cloudflare_zone_id" {
+  type        = string
+  description = "Cloudflare Zone ID for the root domain"
+  default     = "your-zone-id-here"
+}
+
+variable "domain_name" {
+  type        = string
+  description = "Root domain name managed in Cloudflare"
+  default     = "ishaaqia.co.uk"
+}
+
+variable "subdomain" {
+  type        = string
+  description = "Subdomain prefix for the application"
+  default     = "tm"
 }

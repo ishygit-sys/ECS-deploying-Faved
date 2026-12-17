@@ -3,8 +3,8 @@ data "cloudflare_zone" "domain" {
 }
 
 resource "cloudflare_record" "app_cname" {
-  zone_id = data.cloudflare_zone.domain.id
-  name    = "tm"
+  zone_id = var.cloudflare_zone_id
+  name    = var.subdomain
   content = var.aws_lb_dns_name
   type    = "CNAME"
   ttl     = 60

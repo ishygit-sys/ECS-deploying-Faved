@@ -9,6 +9,7 @@ on:
       - 'app/**'       
       - 'Dockerfile'
       - '.dockerignore'
+      - 'health.php'
 
 permissions:      # permission needed for OIDC
   id-token: write

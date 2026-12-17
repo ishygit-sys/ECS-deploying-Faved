@@ -1,3 +1,16 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 4.0"
+    }
+  }
+}
+
 # Requests a new SSL/TLS certificate from AWS ACM.
 resource "aws_acm_certificate" "cert" {
   domain_name       = var.domain

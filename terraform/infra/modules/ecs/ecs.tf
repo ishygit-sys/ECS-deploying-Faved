@@ -1,3 +1,36 @@
+resource "aws_efs_file_system" "faved_storage" {
+  creation_token = "faved-sqlite-storage"
+  encrypted      = true
+
+  tags = {
+    Name = "faved-storage"
+  }
+}
+
+resource "aws_efs_mount_target" "faved_mount" {
+  file_system_id  = aws_efs_file_system.faved_storage.id
+  subnet_id       = var.private_subnet_id
+  security_groups = [var.efs_security_id]
+}
+
+
+resource "aws_efs_access_point" "faved_ap" {
+  file_system_id = aws_efs_file_system.faved_storage.id
+
+  posix_user {
+    gid = 33
+    uid = 33
+  }
+
+  root_directory {
+    path = "/storage"
+    creation_info {
+      owner_gid   = 33
+      owner_uid   = 33
+      permissions = "755"
+    }
+  }
+}
 # Creatimg Ecs cluster 
 resource "aws_ecs_cluster" "cluster" {
   name = "ecs-cluster"
@@ -48,6 +81,20 @@ resource "aws_ecs_task_definition" "service" {
   cpu                      = var.cpu
   memory                   = var.memory
   execution_role_arn       = aws_iam_role.role.arn
+
+
+  # Attach the EFS file system as a Docker volume
+  volume {
+    name = "faved-efs-volume"
+
+    efs_volume_configuration {
+      file_system_id     = aws_efs_file_system.faved_storage.id
+      transit_encryption = "ENABLED"
+      authorization_config {
+        access_point_id = aws_efs_access_point.faved_ap.id
+      }
+    }
+  }
 
   container_definitions = jsonencode([
     {

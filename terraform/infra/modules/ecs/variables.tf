@@ -45,3 +45,7 @@ variable "cpu" {
 variable "memory" {
   default = "1024"
 }
+
+variable "efs_security_id" {
+  type = string
+}

@@ -7,3 +7,7 @@ output "alb-security_id" {
 output "task-security_id" {
   value = aws_security_group.ecs_task.id
 }
+
+output "efs_security_id" {
+  value = aws_security_group.efs.id
+}

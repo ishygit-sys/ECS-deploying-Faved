@@ -7,6 +7,9 @@ on:
      - completed   # workflow runs when previous workflow is finished
     branches:
       - main
+concurrency:
+  group: terraform-infra-${{ github.workflow }}
+  cancel-in-progress: false
 
 permissions:            # needed for OIDC
   id-token: write
@@ -14,6 +17,7 @@ permissions:            # needed for OIDC
 
 env:
   TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
 
 jobs:
   terraform-deploy:

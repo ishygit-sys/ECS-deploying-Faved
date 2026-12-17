@@ -8,7 +8,7 @@ variable "private_subnet_id" {
 }
 
 variable "public_subnet_ids" {
-  type = string
+  type = list(string)
 }
 
 variable "alb-security_id" {

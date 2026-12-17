@@ -7,10 +7,11 @@ terraform {
   }
 
   backend "s3" {
-    bucket  = "ecs-project-asdgasd"
-    key     = "bootstrap/terraform.tfstate"
-    region  = "eu-west-2"
-    encrypt = true
+    bucket       = "ecs-project-asdgasd"
+    key          = "bootstrap/terraform.tfstate"
+    region       = "eu-west-2"
+    encrypt      = true
+    use_lockfile = true
   }
 }
 

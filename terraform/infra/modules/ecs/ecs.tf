@@ -122,6 +122,14 @@ resource "aws_ecs_task_definition" "service" {
           "awslogs-stream-prefix" = "ecs"
         }
       }
+
+      mountPoints = [
+        {
+          sourceVolume  = "faved-efs-volume"
+          containerPath = "/var/www/html/storage"
+          readOnly      = false
+        }
+      ]
     }
   ])
 }

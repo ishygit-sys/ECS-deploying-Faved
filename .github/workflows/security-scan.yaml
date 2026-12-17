@@ -6,7 +6,7 @@ on:
     paths:
       - 'terraform/**'
       - '.checkov.yaml'
-      - '.github/workflows/security.yaml'
+      - '.github/workflows/security-scan.yaml'
   pull_request:
     branches: [ main ]
     paths:

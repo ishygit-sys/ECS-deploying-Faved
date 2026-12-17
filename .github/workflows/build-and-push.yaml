@@ -74,6 +74,19 @@ jobs:
         run: |
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
 
+      - name: Get image digest from registry
+        id: get-digest
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: ecs-project
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          DIGEST=$(docker buildx imagetools inspect \
+          $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+          --format '{{.Manifest.Digest}}')
+          echo "digest=$DIGEST" >> $GITHUB_OUTPUT
+          echo "Image digest: $DIGEST"
+
       - name: Install Cosign
         uses: sigstore/cosign-installer@v3.7.0
 
@@ -81,4 +94,4 @@ jobs:
         env:
           COSIGN_YES: "true"
         run: |
-          cosign sign ${{ steps.push-image.outputs.digest }}
+          cosign sign ${{ steps.login-ecr.outputs.registry }}/ecs-project@${{ steps.get-digest.outputs.digest }}

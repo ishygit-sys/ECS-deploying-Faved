@@ -42,5 +42,5 @@ resource "cloudflare_record" "acm_validation" {
 # 3. Wait until AWS confirms the DNS record and marks the cert as ISSUED
 resource "aws_acm_certificate_validation" "cert" {
   certificate_arn         = aws_acm_certificate.cert.arn
-  validation_record_fqdns = [for record in cloudflare_record.acm_validation : record.hostname]
+  validation_record_fqdns = [for record in cloudflare_record.acm_validation : record.name]
 }

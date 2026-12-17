@@ -1,4 +1,5 @@
 resource "aws_efs_file_system" "faved_storage" {
+  #checkov:skip=CKV_AWS_184:Using AWS-managed EFS encryption key instead of customer-managed KMS key
   creation_token = "faved-sqlite-storage"
   encrypted      = true
 
@@ -70,12 +71,15 @@ resource "aws_iam_role_policy_attachment" "role_attatchment" {
 
 # Captures and stores container application logs for 7 days for monitoring and debugging
 resource "aws_cloudwatch_log_group" "faved" {
+  #checkov:skip=CKV_AWS_158:Using default CloudWatch encryption instead of customer-managed KMS key
+  #checkov:skip=CKV_AWS_338:7-day log retention is intentional for portfolio cost control
   name              = "/ecs/faved-task"
   retention_in_days = 7
 }
 
 # Defines the Fargate container blueprint (0.5 vCPU, 1 GB RAM), ECR image tag, port 8080 mapping, and CloudWatch logging
 resource "aws_ecs_task_definition" "service" {
+  #checkov:skip=CKV_AWS_336:Apache/PHP writes runtime PID and session files to root filesystem
   family                   = "ecs-service"
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"

@@ -1,5 +1,6 @@
 # Creating ECR repo where the image is stored
 resource "aws_ecr_repository" "ecr_repo" {
+  #checkov:skip=CKV_AWS_136:Using default AES256 encryption to avoid monthly KMS CMK charges
   name                 = "ecs-project"
   image_tag_mutability = "IMMUTABLE"
   force_delete         = true

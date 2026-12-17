@@ -38,6 +38,9 @@ resource "aws_iam_role" "github_deploy" {
 
 # Scoped least-privilege policy for GitHub Actions CI/CD (Build, Deploy, and Destroy)
 data "aws_iam_policy_document" "github_deploy_policy" {
+  #checkov:skip=CKV_AWS_111:CI/CD deploy role requires write access to provision VPC/ECS/ALB resources
+  #checkov:skip=CKV_AWS_356:AWS EC2/ELB/ECS create actions do not support resource-level ARN constraints
+
   # 1. Terraform Remote State (S3 bucket + state/lock files)
   statement {
     sid       = "TerraformStateBucket"

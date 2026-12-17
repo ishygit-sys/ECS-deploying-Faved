@@ -1,5 +1,6 @@
 # Creating VPC 
 resource "aws_vpc" "main" {
+  #checkov:skip=CKV2_AWS_11:VPC Flow Logs skipped to avoid CloudWatch ingestion charges
   cidr_block = "10.0.0.0/16"
 }
 
@@ -105,3 +106,6 @@ resource "aws_route_table_association" "subnet_public_2" {
 }
 
 
+resource "aws_default_security_group" "default" {
+  vpc_id = aws_vpc.main.id
+}

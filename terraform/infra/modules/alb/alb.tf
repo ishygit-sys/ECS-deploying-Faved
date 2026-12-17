@@ -1,10 +1,14 @@
 # Creating Application Load Balancer
 resource "aws_lb" "main" {
-  name               = "test-lb-tf"
-  internal           = false
-  load_balancer_type = "application"
-  security_groups    = [var.alb-security_id]
-  subnets            = [var.public_subnet_ids]
+  #checkov:skip=CKV_AWS_150:Deletion protection disabled so GitHub Actions destroy workflow can tear down infra
+  #checkov:skip=CKV_AWS_91:ALB access logging skipped to avoid extra S3 bucket storage costs
+  #checkov:skip=CKV2_AWS_28:AWS WAF skipped for portfolio cost optimization
+  name                       = "test-lb-tf"
+  internal                   = false
+  load_balancer_type         = "application"
+  security_groups            = [var.alb-security_id]
+  subnets                    = [var.public_subnet_ids]
+  drop_invalid_header_fields = true
 
 
   enable_deletion_protection = false

@@ -15,12 +15,12 @@ data "aws_iam_policy_document" "github_trust" {
     actions = ["sts:AssumeRoleWithWebIdentity"]
     condition {
       test     = "StringEquals"
-      variable = "https://githubusercontent.com:aud"
+      variable = "token.actions.githubusercontent.com:aud"
       values   = ["https://amazonaws.com"]
     }
     condition {
       test     = "StringLike"
-      variable = "https://githubusercontent.com:sub"
+      variable = "token.actions.githubusercontent.com:sub"
       values = [
         "repo:ishygit-sys/ECS-deploying-Faved:*",
         "repo:ishygit-sys@336461664/ECS-deploying-Faved@1442917443:*"

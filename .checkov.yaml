@@ -1,0 +1,13 @@
+framework:
+  - terraform
+
+skip-path:
+  - "**/.terraform"
+  - "**/.git"
+
+soft-fail: false
+compact: true
+quiet: true # Only displays failed checks instead of flooding logs with passed ones
+output:
+  - cli
+

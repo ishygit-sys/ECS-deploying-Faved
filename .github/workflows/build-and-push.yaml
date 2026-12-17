@@ -36,6 +36,18 @@ jobs:
       - name: List repository contents
         run: ls -la
 
+      - name: Trivy Filesystem Scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret
+          format: sarif
+          output: trivy-fs.sarif
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+
+
       - name: Build and Tag image
         env: 
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
@@ -61,3 +73,12 @@ jobs:
           IMAGE_TAG: ${{ github.sha }}
         run: |
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3.7.0
+
+      - name: Sign container image with Cosign (Keyless OIDC)
+        env:
+          COSIGN_YES: "true"
+        run: |
+          cosign sign ${{ steps.push-image.outputs.digest }}

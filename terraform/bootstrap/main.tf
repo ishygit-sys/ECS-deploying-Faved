@@ -16,7 +16,7 @@ data "aws_iam_policy_document" "github_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:aud"
-      values   = ["https://amazonaws.com"]
+      values   = ["sts.amazonaws.com"]
     }
     condition {
       test     = "StringLike"

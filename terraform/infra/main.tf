@@ -15,6 +15,7 @@ module "alb" {
   cert_arn          = module.acm.cert_arn
   private_subnet_id = module.vpc.private_subnet_id
   public_subnet_ids = module.vpc.public_subnet_ids
+  depends_on        = [module.vpc]
 
 }
 

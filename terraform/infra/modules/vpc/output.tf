@@ -12,5 +12,7 @@ output "public_subnet_ids" {
   value = [aws_subnet.public.id, aws_subnet.public-2.id]
 }
 
-
+output "internet_gateway_id" {
+  value = aws_internet_gateway.gw.id
+}
 

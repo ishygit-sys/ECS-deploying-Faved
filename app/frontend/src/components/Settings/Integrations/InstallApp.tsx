@@ -18,13 +18,7 @@ import { useInstallExperience } from '@/hooks/use-install-experience';
 import { type InstallEnvironment } from '@/lib/install-env';
 
 type InstallOptionId =
-  | 'ios'
-  | 'android'
-  | 'safari_macos'
-  | 'chrome_desktop'
-  | 'edge_desktop'
-  | 'opera_desktop'
-  | 'firefox_desktop';
+  'ios' | 'android' | 'safari_macos' | 'chrome_desktop' | 'edge_desktop' | 'opera_desktop' | 'firefox_desktop';
 
 type InstallOption = {
   id: InstallOptionId;

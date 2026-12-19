@@ -31,6 +31,7 @@ export default [
       '@typescript-eslint/no-explicit-any': 'off',
       'no-console': 'error',
       'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/set-state-in-effect': 'warn',
       'react-hooks/exhaustive-deps': 'warn',
       'prettier/prettier': [
         'error',

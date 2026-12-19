@@ -5,7 +5,7 @@ WORKDIR /app
 
 COPY app/frontend/package*.json ./
 
-RUN npm ci 
+RUN npm ci --include=dev 
 
 COPY  app/frontend ./
 
@@ -31,9 +31,7 @@ RUN composer install --no-dev --optimize-autoloader
 
  FROM php:8.5-apache AS production
 
- RUN apt-get update && \
-    apt-get upgrade -y --no-install-recommends && \
-    rm -rf /var/lib/apt/lists/*
+ RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
  RUN a2enmod rewrite 
 

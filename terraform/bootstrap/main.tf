@@ -170,6 +170,8 @@ data "aws_iam_policy_document" "github_deploy_policy" {
       "elasticfilesystem:DescribeFileSystems",
       "elasticfilesystem:CreateMountTarget",
       "elasticfilesystem:DeleteMountTarget",
+      "elasticfilesystem:DescribeLifecycleConfiguration",
+      "elasticfilesystem:DescribeBackupPolicy",
       "elasticfilesystem:DescribeMountTargets",
       "elasticfilesystem:CreateAccessPoint",
       "elasticfilesystem:DeleteAccessPoint",

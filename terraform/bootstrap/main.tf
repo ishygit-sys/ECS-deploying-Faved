@@ -98,7 +98,7 @@ data "aws_iam_policy_document" "github_deploy_policy" {
       "ec2:CreateSubnet", "ec2:DeleteSubnet", "ec2:DescribeSubnets", "ec2:ModifySubnetAttribute",
       "ec2:CreateInternetGateway", "ec2:DeleteInternetGateway", "ec2:DescribeInternetGateways",
       "ec2:AttachInternetGateway", "ec2:DetachInternetGateway",
-      "ec2:AllocateAddress", "ec2:ReleaseAddress", "ec2:DescribeAddresses", "ec2:DescribeAddressesAttribute",
+      "ec2:AllocateAddress", "ec2:ReleaseAddress", "ec2:AssociateAddress", "ec2:DisassociateAddress", "ec2:DescribeAddresses", "ec2:DescribeAddressesAttribute",
       "ec2:CreateNatGateway", "ec2:DeleteNatGateway", "ec2:DescribeNatGateways",
       "ec2:CreateRouteTable", "ec2:DeleteRouteTable", "ec2:DescribeRouteTables",
       "ec2:CreateRoute", "ec2:DeleteRoute",
@@ -210,6 +210,7 @@ data "aws_iam_policy_document" "github_deploy_policy" {
       "iam:DetachRolePolicy",
       "iam:ListAttachedRolePolicies",
       "iam:ListRolePolicies",
+      "iam:ListInstanceProfilesForRole",
       "iam:GetOpenIDConnectProvider", # Needed if Terraform refreshes bootstrap state
     ]
     resources = [

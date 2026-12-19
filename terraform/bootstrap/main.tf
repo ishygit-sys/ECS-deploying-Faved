@@ -165,10 +165,18 @@ data "aws_iam_policy_document" "github_deploy_policy" {
     sid    = "EFSStorage"
     effect = "Allow"
     actions = [
-      "efs:CreateFileSystem", "efs:DeleteFileSystem", "efs:DescribeFileSystems",
-      "efs:CreateMountTarget", "efs:DeleteMountTarget", "efs:DescribeMountTargets",
-      "efs:CreateAccessPoint", "efs:DeleteAccessPoint", "efs:DescribeAccessPoints",
-      "efs:TagResource", "efs:UntagResource", "efs:DescribeTags",
+      "elasticfilesystem:CreateFileSystem",
+      "elasticfilesystem:DeleteFileSystem",
+      "elasticfilesystem:DescribeFileSystems",
+      "elasticfilesystem:CreateMountTarget",
+      "elasticfilesystem:DeleteMountTarget",
+      "elasticfilesystem:DescribeMountTargets",
+      "elasticfilesystem:CreateAccessPoint",
+      "elasticfilesystem:DeleteAccessPoint",
+      "elasticfilesystem:DescribeAccessPoints",
+      "elasticfilesystem:TagResource",
+      "elasticfilesystem:UntagResource",
+      "elasticfilesystem:DescribeTags",
     ]
     resources = ["*"]
   }

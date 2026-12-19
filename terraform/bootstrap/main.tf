@@ -83,6 +83,7 @@ data "aws_iam_policy_document" "github_deploy_policy" {
       "ecr:CompleteLayerUpload",
       "ecr:PutImage",
       "ecr:DescribeRepositories",
+      "ecr:DescribeImages",
       "ecr:ListTagsForResource",
     ]
     resources = ["arn:aws:ecr:eu-west-2:*:repository/ecs-project"]
@@ -201,6 +202,7 @@ data "aws_iam_policy_document" "github_deploy_policy" {
     ]
     resources = [
       "arn:aws:iam::*:role/ecs_role",
+      "arn:aws:iam::*:role/github-actions-deploy",
       "arn:aws:iam::*:oidc-provider/https://githubusercontent.com",
     ]
   }

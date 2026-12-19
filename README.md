@@ -50,8 +50,6 @@ Faved is a self-hosted bookmark manager. You create an account, add bookmarks, o
 
 ![Faved dashboard](./images/faved-dashboard.png)
 
-![Faved bookmark list](./images/faved-bookmarks.png)
-
 </details>
 
 ## Technology stack
@@ -80,6 +78,10 @@ I split the Terraform into two deployment roots with separate S3 state keys and 
 - **Pipeline 3 (Security Scan)** runs Checkov against `terraform/` on pushes to `main` or pull requests.
 - **Pipeline 4 (Destroy)** is a manual `workflow_dispatch` requiring typed confirmation. It destroys the application infrastructure but not the bootstrap resources (ECR, IAM roles).
 
+### Pipeline Screenshots
+
+![All pipelines working](./images/pipelines.png)
+
 ## Security
 
 - **OIDC federation**: GitHub Actions assumes the `github-actions-deploy` IAM role via OIDC; no static AWS access keys exist in the repository or GitHub secrets.
@@ -93,7 +95,7 @@ I split the Terraform into two deployment roots with separate S3 state keys and 
 
 ECS container logs are shipped to CloudWatch Logs under `/ecs/faved-task` with a 7-day retention policy. Container Insights is enabled on the ECS cluster.
 
-![CloudWatch logs](./images/cloudwatch-logs.png)
+![CloudWatch logs](./images/cloudwatch.png)
 
 ## Engineering challenges and solutions
 

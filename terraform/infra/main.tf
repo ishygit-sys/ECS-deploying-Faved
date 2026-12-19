@@ -40,7 +40,6 @@ module "ecs" {
   depends_on        = [module.alb]
   image_tag         = var.image_tag
   private_subnet_id = module.vpc.private_subnet_id
-  public_subnet_id  = module.vpc.public_subnet_id
   efs_security_id   = module.security_groups.efs_security_id
 
 }

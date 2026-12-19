@@ -1,7 +1,9 @@
 # Creating VPC 
 resource "aws_vpc" "main" {
   #checkov:skip=CKV2_AWS_11:VPC Flow Logs skipped to avoid CloudWatch ingestion charges
-  cidr_block = "10.0.0.0/16"
+  cidr_block           = "10.0.0.0/16"
+  enable_dns_support   = true
+  enable_dns_hostnames = true
 }
 
 # Private subnet (for ECS tasks)

@@ -1,6 +1,6 @@
 variable "image_tag" {
   type    = string
-  default = "d7d5dfdb8cf46b41fb7cbbb3570ffa2dbd3546d2"
+  default = "b69a6d309e4d0b5c85e597b6a46971932f893baa"
 
   validation {
     condition     = length(var.image_tag) > 0 # makes sure the image_variable is atleast 1 character
@@ -17,7 +17,6 @@ variable "cloudflare_api_token" {
 variable "cloudflare_zone_id" {
   type        = string
   description = "Cloudflare Zone ID for the root domain"
-  default     = "your-zone-id-here"
 }
 
 variable "domain_name" {
